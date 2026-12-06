@@ -16,7 +16,7 @@ def init_database(db_path: Path) -> None:
         CREATE TABLE IF NOT EXISTS cars (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             brand TEXT NOT NULL,
-            model TEXT NOT NULL,
+            model TEXT NOT NULL,  
             reg_number TEXT NOT NULL UNIQUE
         );
         """)

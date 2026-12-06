@@ -4,10 +4,10 @@ install:
 	pip install -e .
 
 init:
-	python src/car_rental/init_db.py
+	python -m src.car_rental.init_db
 
 check:
-	python scripts/check_db.py
+	python -m scripts.check_db
 
 integrity:
-	python scripts/check_integrity.py
+	python -m scripts.check_integrity
