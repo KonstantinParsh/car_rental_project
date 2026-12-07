@@ -20,3 +20,6 @@ try_create:
 
 show:
 	python -m scripts.show_data
+
+try_ud:
+	python -m scripts.try_ud
