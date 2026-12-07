@@ -13,13 +13,16 @@ integrity:
 	python -m scripts.check_integrity
 
 seed:
-	python -m scripts.seed_data
+	python -m scripts.crud_test_scripts.seed_data
 
 try_create:
-	python -m scripts.try_create
+	python -m scripts.crud_test_scripts.try_create
 
 show:
-	python -m scripts.show_data
+	python -m scripts.crud_test_scripts.show_data
 
 try_ud:
-	python -m scripts.try_ud
+	python -m scripts.crud_test_scripts.try_ud
+
+try_search:
+	python -m scripts.crud_test_scripts.try_search

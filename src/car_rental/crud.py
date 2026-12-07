@@ -138,3 +138,21 @@ def delete_record(db_path: Path, table_name: str, record_id: int) -> bool:
     finally:
         if conn:
             conn.close()
+
+
+def search_child_by_keyword(db_path: Path, keyword: str) -> list:
+    conn = None
+    try:
+        conn = get_connection(db_path)
+        conn.create_function("py_lower", 1, lambda s: s.lower() if s else s)
+        cursor = conn.cursor()
+
+        pattern = f"%{keyword.lower()}%"
+        cursor.execute(
+            "SELECT * FROM clients WHERE py_lower(last_name) LIKE ?;",
+            (pattern,),
+        )
+        return cursor.fetchall()
+    finally:
+        if conn:
+            conn.close()
