@@ -11,3 +11,9 @@ check:
 
 integrity:
 	python -m scripts.check_integrity
+
+seed:
+	python -m scripts.seed_data
+
+try_create:
+	python -m scripts.try_create
