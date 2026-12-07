@@ -4,6 +4,13 @@ from pathlib import Path
 from src.core.config import get_connection, logger
 
 
+ALLOWED_TABLES = {"cars", "clients"}
+
+def _check_table(table_name: str) -> None:
+    if table_name not in ALLOWED_TABLES:
+        raise ValueError(f"Недопустимая таблица: {table_name}")
+
+
 def add_parent(db_path: Path, brand: str, model: str, reg_number: str) -> int:
     conn = None
     try:
@@ -48,6 +55,32 @@ def add_child(
         if conn:
             conn.rollback()
         return None
+    finally:
+        if conn:
+            conn.close()
+
+
+def get_all(db_path: Path, table_name: str) -> list:
+    _check_table(table_name)
+    conn = None
+    try:
+        conn = get_connection(db_path)
+        cursor = conn.cursor()
+        cursor.execute(f"SELECT * FROM {table_name};")
+        return cursor.fetchall()
+    finally:
+        if conn:
+            conn.close()
+
+
+def get_by_id(db_path: Path, table_name: str, record_id: int):
+    _check_table(table_name)
+    conn = None
+    try:
+        conn = get_connection(db_path)
+        cursor = conn.cursor()
+        cursor.execute(f"SELECT * FROM {table_name} WHERE id = ?;", (record_id,))
+        return cursor.fetchone()
     finally:
         if conn:
             conn.close()
