@@ -26,3 +26,6 @@ try_ud:
 
 try_search:
 	python -m scripts.crud_test_scripts.try_search
+
+injection:
+	python -m scripts.test_injection
