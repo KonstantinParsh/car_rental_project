@@ -4,7 +4,14 @@ from pathlib import Path
 from src.core.config import get_connection, logger
 
 
-ALLOWED_TABLES = {"cars", "clients"}
+ALLOWED_COLUMNS = {
+    "cars": {"brand", "model", "reg_number"},
+    "clients": {
+        "first_name", "last_name", "patronymic",
+        "license_number", "phone", "car_id", "rental_date",
+    },
+}
+ALLOWED_TABLES = set(ALLOWED_COLUMNS)
 
 def _check_table(table_name: str) -> None:
     if table_name not in ALLOWED_TABLES:
@@ -81,6 +88,53 @@ def get_by_id(db_path: Path, table_name: str, record_id: int):
         cursor = conn.cursor()
         cursor.execute(f"SELECT * FROM {table_name} WHERE id = ?;", (record_id,))
         return cursor.fetchone()
+    finally:
+        if conn:
+            conn.close()
+
+
+def update_record(db_path: Path, table_name: str, record_id: int, **fields) -> bool:
+    _check_table(table_name)
+    if not fields:
+        raise ValueError("Не переданы поля для обновления")
+    invalid = set(fields) - ALLOWED_COLUMNS[table_name]
+    if invalid:
+        raise ValueError(f"Недопустимые поля: {', '.join(sorted(invalid))}")
+
+    set_part = ", ".join(f"{name} = ?" for name in fields)
+    values = (*fields.values(), record_id)
+
+    conn = None
+    try:
+        conn = get_connection(db_path)
+        cursor = conn.cursor()
+        cursor.execute(f"UPDATE {table_name} SET {set_part} WHERE id = ?;", values)
+        conn.commit()
+        return cursor.rowcount > 0
+    except sqlite3.IntegrityError as e:
+        print(f"Не удалось обновить запись: {e}")
+        if conn:
+            conn.rollback()
+        return False
+    finally:
+        if conn:
+            conn.close()
+
+
+def delete_record(db_path: Path, table_name: str, record_id: int) -> bool:
+    _check_table(table_name)
+    conn = None
+    try:
+        conn = get_connection(db_path)
+        cursor = conn.cursor()
+        cursor.execute(f"DELETE FROM {table_name} WHERE id = ?;", (record_id,))
+        conn.commit()
+        return cursor.rowcount > 0
+    except sqlite3.IntegrityError as e:
+        print(f"Не удалось удалить запись: {e}")
+        if conn:
+            conn.rollback()
+        return False
     finally:
         if conn:
             conn.close()
