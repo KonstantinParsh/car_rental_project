@@ -17,3 +17,6 @@ seed:
 
 try_create:
 	python -m scripts.try_create
+
+show:
+	python -m scripts.show_data
