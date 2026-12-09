@@ -29,3 +29,6 @@ try_search:
 
 injection:
 	python -m scripts.test_injection
+
+app:
+	python -m scripts.app
